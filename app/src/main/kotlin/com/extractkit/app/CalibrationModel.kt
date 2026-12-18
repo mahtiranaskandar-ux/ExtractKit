@@ -254,12 +254,22 @@ class CalibrationModel(app: Application) : AndroidViewModel(app) {
                         }
 
                     if (missing.isEmpty()) {
-                        log("✓ 7 个必需符号齐全")
+                        log("✓ ${ConfigGen.REQUIRED_SYMBOLS.size} 个必需符号齐全")
                         ConfigGen.REQUIRED_SYMBOLS.forEach { name ->
                             log("   ${name.padEnd(18)} 0x${java.lang.Long.toHexString(syms[name]!!)}")
                         }
                     } else {
-                        log("! 缺符号：${missing.joinToString()}")
+                        log("! 缺符号（显示为 null）：")
+                        ConfigGen.REQUIRED_SYMBOLS.forEach { name ->
+                            val v = syms[name] ?: 0L
+                            if (v == 0L) log("   ${name.padEnd(18)} null")
+                            else log("   ${name.padEnd(18)} 0x${java.lang.Long.toHexString(v)}")
+                        }
+                    }
+                    ConfigGen.OPTIONAL_SYMBOLS.forEach { name ->
+                        val v = syms[name] ?: 0L
+                        if (v == 0L) log("   ${name.padEnd(18)} null (optional)")
+                        else log("   ${name.padEnd(18)} 0x${java.lang.Long.toHexString(v)} (optional)")
                     }
                 }
 

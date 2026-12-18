@@ -56,15 +56,22 @@ data class Offsets(
 
 object ConfigGen {
 
-    /** 需要从 kallsyms 里拿到的符号。 */
+    /** 需要从 kallsyms 里拿到的符号（真正必需的）。 */
     val REQUIRED_SYMBOLS = listOf(
         "do_timer_create",
         "selinux_state",
         "panic_on_warn",
         "root_user",
         "init_user_ns",
-        "init_ucounts",
         "init_groups",
+    )
+
+    /**
+     * 可选符号：缺失时 cfg 里写 0、UI/日志显示为 null，标定继续。
+     * init_ucounts 是 5.14 才引入的字段；5.10 内核里没有 → 必须可选。
+     */
+    val OPTIONAL_SYMBOLS = listOf(
+        "init_ucounts",
     )
 
     /**
@@ -2948,7 +2955,8 @@ fun modelKey(model: String?): String? {
         val symPanic = syms["panic_on_warn"] ?: 0L
         val symRootUser = syms["root_user"]!!
         val symUserNs = syms["init_user_ns"]!!
-        val symUcounts = syms["init_ucounts"]!!
+        // 5.14+ only; 5.10 lacks it → write 0, header still compiles
+        val symUcounts = syms["init_ucounts"] ?: 0L
         val symGroups = syms["init_groups"]!!
 
         return buildString {
