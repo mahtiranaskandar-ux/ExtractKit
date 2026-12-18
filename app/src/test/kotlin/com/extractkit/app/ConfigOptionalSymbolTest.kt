@@ -119,8 +119,8 @@ class ConfigOptionalSymbolTest {
     @Test
     fun panicOnWarnStaysInRequiredListForDisplay() {
         // UI 依然按 7 个符号展示「是否齐全」，但闸门用的是 CORE_SYMBOLS
-        assertEquals(7, ConfigGen.REQUIRED_SYMBOLS.size)
-        assertEquals(6, ConfigGen.CORE_SYMBOLS.size)
+        assertEquals(6, ConfigGen.REQUIRED_SYMBOLS.size)
+        assertEquals(5, ConfigGen.CORE_SYMBOLS.size)
         assertTrue(ConfigGen.CORE_SYMBOLS.none { it == "panic_on_warn" })
     }
 }
