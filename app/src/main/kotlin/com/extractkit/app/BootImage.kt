@@ -78,12 +78,16 @@ object BootImage {
     /** Image 里的内核版本串，找不到就返回 null。 */
     fun kernelRelease(image: ByteArray): String? {
         val needle = "Linux version ".toByteArray(Charsets.US_ASCII)
-        val at = indexOf(image, needle, 0, image.size) ?: return null
-        var end = at
-        while (end < image.size && end - at < 200 && image[end] != 0.toByte()) end++
-        val line = String(image, at, end - at, Charsets.ISO_8859_1)
-        // "Linux version 6.6.118-... (kleaf@build-host) ..."
-        return line.removePrefix("Linux version ").substringBefore(' ').takeIf { it.isNotBlank() }
+        var from = 0
+        while (true) {
+            val at = indexOf(image, needle, from, image.size) ?: return null
+            var end = at
+            while (end < image.size && end - at < 200 && image[end] != 0.toByte()) end++
+            val line = String(image, at, end - at, Charsets.ISO_8859_1)
+            val ver = line.removePrefix("Linux version ").substringBefore(' ').trim()
+            if (Regex("""^\d+\.\d+""").containsMatchIn(ver)) return ver
+            from = at + needle.size
+        }
     }
 
     /** 在 Image 里找内嵌 BTF 并切出完整 BTF blob（header + types + strings）。 */
