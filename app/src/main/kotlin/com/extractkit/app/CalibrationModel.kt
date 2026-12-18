@@ -36,10 +36,7 @@ internal fun assembleProfile(
     credAbs: Long?,
     timerFallback: Int,
 ): ConfigGen.Profile {
-    val rel = if (!isValidRelease(release)) {
-        val os = runCatching { System.getProperty("os.version").orEmpty() }.getOrDefault("")
-        if (isValidRelease(os)) os else ConfigGen.Baseline.release
-    } else release
+    val rel = if (!isValidRelease(release)) ConfigGen.Baseline.release else release
     val need = ConfigGen.REQUIRED_SYMBOLS.mapNotNull { n -> syms[n]?.let { n to it } }.toMap()
     return ConfigGen.Profile(
         name = rel.take(48),
