@@ -23,6 +23,9 @@ internal fun ringAppend(lines: MutableList<String>, line: String, max: Int) {
     while (lines.size > max) lines.removeAt(0)
 }
 
+private fun isValidRelease(s: String?): Boolean =
+    !s.isNullOrBlank() && s != "?" && Regex("""^\d+\.\d+""").containsMatchIn(s)
+
 /** 组 profile 的纯函数部分：不碰 Android，方便单测。 */
 internal fun assembleProfile(
     release: String,
@@ -91,9 +94,6 @@ class CalibrationModel(app: Application) : AndroidViewModel(app) {
     private var savedFile: File? = null
     private var syms: Map<String, Long> = emptyMap()
     private var release = "?"
-
-    private fun isValidRelease(s: String?): Boolean =
-        !s.isNullOrBlank() && s != "?" && Regex("""^\d+\.\d+""").containsMatchIn(s)
 
     private fun safeReleaseFromImage(image: ByteArray): String {
         val parsed = BootImage.kernelRelease(image)
