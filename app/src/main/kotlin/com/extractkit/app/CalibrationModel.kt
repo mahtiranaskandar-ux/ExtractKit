@@ -32,10 +32,11 @@ internal fun assembleProfile(
     timerAbs: Long?,
     credAbs: Long?,
     timerFallback: Int,
-): ConfigGen.Profile {\1val rel = if (!isValidRelease(release)) {
-\1    val os = runCatching { System.getProperty("os.version").orEmpty() }.getOrDefault("")
-\1    if (isValidRelease(os)) os else ConfigGen.Baseline.release
-\1} else release
+): ConfigGen.Profile {
+    val rel = if (!isValidRelease(release)) {
+        val os = runCatching { System.getProperty("os.version").orEmpty() }.getOrDefault("")
+        if (isValidRelease(os)) os else ConfigGen.Baseline.release
+    } else release
     val need = ConfigGen.REQUIRED_SYMBOLS.mapNotNull { n -> syms[n]?.let { n to it } }.toMap()
     return ConfigGen.Profile(
         name = rel.take(48),
@@ -428,10 +429,11 @@ class CalibrationModel(app: Application) : AndroidViewModel(app) {
     /** 用当前解析结果组装一个可保存/分享的 profile。 */
     fun buildProfile(): ConfigGen.Profile? {
         val off = offsets ?: return null
-        if (syms.isEmpty()) return null\1val rel = if (!isValidRelease(release)) {
-\1    val os = runCatching { System.getProperty("os.version").orEmpty() }.getOrDefault("")
-\1    if (isValidRelease(os)) os else ConfigGen.Baseline.release
-\1} else release
+        if (syms.isEmpty()) return null
+        val rel = if (!isValidRelease(release)) {
+            val os = runCatching { System.getProperty("os.version").orEmpty() }.getOrDefault("")
+            if (isValidRelease(os)) os else ConfigGen.Baseline.release
+        } else release
         val ev = if (Shell.connected()) TraceEvents.read { } else null
         val measured = ConfigGen.Measured(
             timerSiteOffset = parseHex(advTimer, 0x94),
